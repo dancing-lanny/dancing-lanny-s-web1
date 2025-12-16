@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外盗抢应对学习游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        danger: '#F53F3F',
+                        success: '#00B42A',
+                        neutral: '#86909C',
+                        dark: '#1D2129',
+                        light: '#F2F3F5'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+            .btn-hover {
+                transition: all 0.3s ease;
+            }
+            .btn-hover:hover {
+                transform: translateY(-2px);
+            }
+            .answer-hover {
+                transition: all 0.2s ease;
+            }
+            .answer-hover:hover {
+                background-color: rgba(22, 93, 255, 0.05);
+            }
+            .input-focus {
+                transition: all 0.2s ease;
+            }
+            .input-focus:focus {
+                border-color: #165DFF;
+                box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-dark">
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-shield text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold">海外安全培训</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center">
+                    <i class="fa fa-trophy mr-2 text-yellow-300"></i>
+                    <span id="score-display" class="font-bold">0分</span>
+                </div>
+                <div class="hidden md:block">
+                    <span id="question-progress">第 0/10 题</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- 欢迎界面 -->
+        <section id="welcome-screen" class="text-center py-10">
+            <div class="bg-white rounded-xl p-8 card-shadow">
+                <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa fa-graduation-cap text-4xl text-primary"></i>
+                </div>
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">海外盗抢应对学习游戏</h2>
+                <p class="text-neutral mb-8 max-w-2xl mx-auto">
+                    本游戏将测试您在海外遇到盗抢等危险情况时的应对能力。
+                    共10道题目，每题10分，满分100分。完成所有题目并获得证书，
+                    提升您的海外安全意识。
+                </p>
+                
+                <!-- 用户信息输入区域 -->
+                <div class="max-w-md mx-auto mb-8 space-y-4">
+                    <div class="text-left">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                        <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus outline-none" placeholder="请输入您的姓名">
+                    </div>
+                    <div class="text-left">
+                        <label for="employee-id" class="block text-sm font-medium text-gray-700 mb-1">工号</label>
+                        <input type="text" id="employee-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus outline-none" placeholder="请输入您的工号">
+                    </div>
+                    <p id="input-error" class="text-danger text-sm hidden">请输入用户名和工号</p>
+                </div>
+                
+                <button id="start-btn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-lg shadow-md btn-hover">
+                    开始学习
+                </button>
+            </div>
+        </section>
+
+        <!-- 题目界面 -->
+        <section id="question-screen" class="hidden">
+            <div class="bg-white rounded-xl p-6 md:p-8 card-shadow">
+                <!-- 移动端进度 -->
+                <div class="md:hidden flex justify-between items-center mb-4">
+                    <span id="mobile-progress" class="text-sm text-neutral">第 1/10 题</span>
+                    <span id="mobile-score" class="text-sm font-bold text-primary">0分</span>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold mb-2"></h3>
+                    <p class="text-neutral text-sm italic" id="question-scenario"></p>
+                </div>
+                
+                <div id="answers-container" class="space-y-3 mb-6">
+                    <!-- 答案选项将通过JS动态生成 -->
+                </div>
+                
+                <div id="feedback-container" class="hidden mb-6 p-4 rounded-lg">
+                    <!-- 反馈信息将通过JS动态生成 -->
+                </div>
+                
+                <div id="next-btn-container" class="hidden text-center">
+                    <button id="next-btn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-lg shadow-md btn-hover">
+                        下一题
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 证书界面 -->
+        <section id="certificate-screen" class="hidden">
+            <div class="bg-white rounded-xl overflow-hidden card-shadow">
+                <div class="bg-primary py-4 text-center">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white">海外安全培训证书</h2>
+                </div>
+                
+                <div class="p-8 md:p-12 text-center">
+                    <div class="mb-8">
+                        <img src="https://picsum.photos/id/237/200/200" alt="证书印章" class="w-32 h-32 mx-auto opacity-70">
+                    </div>
+                    
+                    <p class="text-lg mb-2">兹证明</p>
+                    <p id="certificate-holder" class="text-3xl font-bold mb-2"></p>
+                    <p id="certificate-employee-id" class="text-lg text-neutral mb-6"></p>
+                    <p class="mb-8 max-w-2xl mx-auto">已成功完成海外盗抢应对安全培训课程，掌握了海外安全防护知识和应对盗抢等紧急情况的正确方法。</p>
+                    
+                    <div class="flex flex-col md:flex-row justify-between items-center mt-10 pt-6 border-t border-gray-200">
+                        <div>
+                            <p class="text-neutral text-sm">得分: <span id="final-score" class="font-bold text-primary">100分</span></p>
+                        </div>
+                        <div>
+                            <p class="text-neutral text-sm" id="certificate-date"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-6 text-center">
+                    <button id="restart-btn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-lg shadow-md btn-hover">
+                        重新学习
+                    </button>
+                    <button id="download-cert-btn" class="ml-4 bg-white border border-primary text-primary hover:bg-primary/5 font-bold py-3 px-8 rounded-lg shadow-sm btn-hover">
+                        <i class="fa fa-download mr-2"></i>下载证书
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white mt-12 py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-neutral">© 2023 海外安全培训中心 版权所有</p>
+            <p class="text-neutral text-sm mt-2">本游戏仅用于安全知识学习，实际情况请遵循当地安全指导</p>
+        </div>
+    </footer>
+
+    <script>
+        // 题目数据
+        const questions = [
+            {
+                id: 1,
+                text: "当你在海外街头遭遇持枪抢劫时，你应该怎么做？",
+                scenario: "场景：你在一个陌生城市的街道上行走，突然有人持枪指向你，要求你交出财物。",
+                answers: [
+                    { text: "反抗并试图抢夺对方的枪", correct: false },
+                    { text: "保持冷静，缓慢交出所有财物，不要直视对方眼睛", correct: true },
+                    { text: "大声呼救并快速逃跑", correct: false },
+                    { text: "假装顺从，然后突然反击", correct: false }
+                ],
+                explanation: "在遭遇持枪抢劫时，保持冷静并配合劫匪是最安全的选择。反抗或逃跑可能激怒劫匪，增加受伤风险。缓慢交出财物，避免与劫匪有直接眼神接触，不要做出突然动作，这些都能降低危险。"
+            },
+            {
+                id: 2,
+                text: "如果你在海外被绑架，应该如何应对？",
+                scenario: "场景：你被陌生人强行带走并限制了自由，对方可能要求赎金或有其他目的。",
+                answers: [
+                    { text: "不断挣扎反抗，试图立即逃脱", correct: false },
+                    { text: "保持冷静，观察周围环境，记住关键信息", correct: true },
+                    { text: "对绑架者进行辱骂和威胁", correct: false },
+                    { text: "拒绝与绑架者有任何交流", correct: false }
+                ],
+                explanation: "被绑架后，保持冷静至关重要。过度反抗可能导致伤害。应尽量观察并记住绑架者特征、路线、环境等信息，这些对后续救援很重要。同时要保持体力，适当配合以避免激怒绑匪，等待救援机会。"
+            },
+            {
+                id: 3,
+                text: "在海外酒店房间内听到有人试图强行闯入，你应该怎么做？",
+                scenario: "场景：深夜，你在酒店房间休息，突然听到门外有人试图强行打开你的房门。",
+                answers: [
+                    { text: "立即打开房门查看情况", correct: false },
+                    { text: "保持安静，假装房间内无人", correct: false },
+                    { text: "立即拨打酒店安保电话和当地报警电话，同时大声呼救", correct: true },
+                    { text: "收拾贵重物品从窗户逃跑", correct: false }
+                ],
+                explanation: "在酒店遭遇强行闯入时，应立即求助酒店安保和当地警方。大声呼救可能会吓退闯入者或引起其他房客注意。不要开门查看，也不要轻易从窗户逃跑，特别是高层房间，这可能带来更大危险。"
+            },
+            {
+                id: 4,
+                text: "当你在海外 ATM 机取款时被人盯上，应该怎么做？",
+                scenario: "场景：你在街头 ATM 机取款时，发现有人在附近徘徊观察，形迹可疑。",
+                answers: [
+                    { text: "快速取完钱后迅速离开", correct: false },
+                    { text: "立即取消操作，收好银行卡，前往人多的地方", correct: true },
+                    { text: "与对方对视，显示自己不害怕", correct: false },
+                    { text: "取出钱后数清楚再离开", correct: false }
+                ],
+                explanation: "在 ATM 机取款时被可疑人员盯上，应立即停止操作，确保银行卡已取出，然后尽快前往人多的地方或回到安全住所。不要完成取款或数钱，这会给对方可乘之机。避免与可疑人员发生直接冲突。"
+            },
+            {
+                id: 5,
+                text: "在海外乘坐出租车时发现司机绕路或行为可疑，应该怎么做？",
+                scenario: "场景：你在海外乘坐出租车，发现司机不按导航路线行驶，并且试图与你进行不必要的身体接触。",
+                answers: [
+                    { text: "保持沉默，等到目的地再理论", correct: false },
+                    { text: "立即要求停车，若司机拒绝则大声呼救并尝试打开车门", correct: false },
+                    { text: "用手机记录司机信息和路线，平静要求按正常路线行驶，必要时假装打电话给朋友说明自己的位置", correct: true },
+                    { text: "与司机激烈争执，要求其立即停车", correct: false }
+                ],
+                explanation: "乘坐出租车遇到可疑情况时，保持冷静很重要。记录信息（车牌、司机信息）并让他人知道你的位置可以起到威慑作用。平静但坚定地要求按正常路线行驶，避免激烈冲突引发危险。如果感到极度危险，应寻找机会在安全区域下车。"
+            },
+            {
+                id: 6,
+                text: "当你在海外购物时遭遇扒窃，发现钱包被偷，应该怎么做？",
+                scenario: "场景：你在一个繁忙的市场购物时，发现钱包不见了，怀疑被扒窃。",
+                answers: [
+                    { text: "立即在人群中寻找可疑人员并追赶", correct: false },
+                    { text: "保持冷静，立即联系银行冻结信用卡，然后向当地警方报案", correct: true },
+                    { text: "自认倒霉，继续行程", correct: false },
+                    { text: "在现场大喊大叫，要求小偷归还钱包", correct: false }
+                ],
+                explanation: "遭遇扒窃后，首要任务是保护剩余财物和个人信息安全。应立即联系银行冻结信用卡和银行卡，防止进一步损失。然后向当地警方报案，获取报案证明，这对后续保险理赔或补办证件可能有帮助。不要在陌生环境中独自追赶可疑人员。"
+            },
+            {
+                id: 7,
+                text: "在海外遇到武装抢劫商店，你正好在店内，应该怎么做？",
+                scenario: "场景：你在一家便利店购物时，突然有人持枪闯入并要求店员交出现金。",
+                answers: [
+                    { text: "趁机悄悄从后门逃跑", correct: false },
+                    { text: "趴在地上，保持安静，避免与劫匪有眼神接触", correct: true },
+                    { text: "拿出手机拍摄取证", correct: false },
+                    { text: "协助店员与劫匪周旋", correct: false }
+                ],
+                explanation: "在商店遇到武装抢劫时，应立即采取低姿态，趴在地上或躲在坚固物体后，保持安静，避免引起劫匪注意。不要试图逃跑、拍照或干预，这些行为可能被劫匪视为威胁而导致危险。等待劫匪离开后再寻求帮助。"
+            },
+            {
+                id: 8,
+                text: "当你在海外夜间独自步行时，发现有人跟踪你，应该怎么做？",
+                scenario: "场景：深夜，你独自走在回酒店的路上，发现身后有人一直跟随你，距离保持不变。",
+                answers: [
+                    { text: "加快脚步，尽快回到酒店", correct: false },
+                    { text: "立即转身质问对方为何跟踪", correct: false },
+                    { text: "走进附近的商店、餐馆或其他有人的地方，联系酒店或警方", correct: true },
+                    { text: "跑向偏僻的小巷试图摆脱对方", correct: false }
+                ],
+                explanation: "发现被跟踪时，不要试图快速回到住处（对方可能知道你的目的地），也不要进入偏僻区域。应立即前往人多的公共场所寻求帮助，联系酒店派人接送或直接报警。保持冷静，避免让对方察觉你已发现被跟踪，直到进入安全区域。"
+            },
+            {
+                id: 9,
+                text: "在海外租车自驾时遭遇路障，被迫停车后有人围上来，应该怎么做？",
+                scenario: "场景：你在海外偏远地区自驾时，遇到前方有人为设置的路障，被迫停车后，几个人围了上来，看起来不怀好意。",
+                answers: [
+                    { text: "锁好车门，不要开窗，尝试掉头或倒车离开", correct: true },
+                    { text: "下车与对方交涉，询问情况", correct: false },
+                    { text: "按对方要求提供财物，以求平安", correct: false },
+                    { text: "鸣笛并打开远光灯，试图吓退对方", correct: false }
+                ],
+                explanation: "在偏远地区遇到可疑路障和围堵时，首要任务是确保自身安全。锁好车门，不要开窗或下车，尝试安全撤离现场是最佳选择。如果无法撤离，保持冷静，不要激化矛盾，观察周围情况，寻找机会求救或逃脱。"
+            },
+            {
+                id: 10,
+                text: "当你在海外收到可疑包裹，可能含有危险物品时，应该怎么做？",
+                scenario: "场景：你在海外住所收到一个匿名包裹，包装奇怪，有刺鼻气味，地址模糊。",
+                answers: [
+                    { text: "打开查看里面是什么物品", correct: false },
+                    { text: "立即将包裹拿到室外，然后联系当地警方", correct: true },
+                    { text: "将包裹扔进垃圾桶", correct: false },
+                    { text: "置之不理，放在一边观察几天", correct: false }
+                ],
+                explanation: "收到可疑包裹时，绝对不要打开或触摸。应小心地将其移至通风良好的室外安全区域，远离人群和建筑物，然后立即联系当地警方或相关安全部门。不要自行处理或丢弃，以免发生危险。"
+            }
+        ];
+
+        // 游戏状态
+        const gameState = {
+            currentQuestion: 0,
+            score: 0,
+            started: false,
+            username: '',
+            employeeId: ''
+        };
+
+        // DOM 元素
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const certificateScreen = document.getElementById('certificate-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const downloadCertBtn = document.getElementById('download-cert-btn');
+        const questionText = document.getElementById('question-text');
+        const questionScenario = document.getElementById('question-scenario');
+        const answersContainer = document.getElementById('answers-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtnContainer = document.getElementById('next-btn-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionProgress = document.getElementById('question-progress');
+        const mobileProgress = document.getElementById('mobile-progress');
+        const mobileScore = document.getElementById('mobile-score');
+        const certificateHolder = document.getElementById('certificate-holder');
+        const certificateEmployeeId = document.getElementById('certificate-employee-id');
+        const finalScore = document.getElementById('final-score');
+        const certificateDate = document.getElementById('certificate-date');
+        const usernameInput = document.getElementById('username');
+        const employeeIdInput = document.getElementById('employee-id');
+        const inputError = document.getElementById('input-error');
+
+        // 初始化游戏
+        function initGame() {
+            startBtn.addEventListener('click', startGame);
+            nextBtn.addEventListener('click', showNextQuestion);
+            restartBtn.addEventListener('click', restartGame);
+            downloadCertBtn.addEventListener('click', downloadCertificate);
+            
+            // 设置证书日期为当前日期
+            const now = new Date();
+            certificateDate.textContent = `日期: ${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+        }
+
+        // 开始游戏
+        function startGame() {
+            // 获取并验证用户输入
+            const username = usernameInput.value.trim();
+            const employeeId = employeeIdInput.value.trim();
+            
+            if (!username || !employeeId) {
+                inputError.classList.remove('hidden');
+                return;
+            }
+            
+            inputError.classList.add('hidden');
+            
+            // 保存用户信息
+            gameState.username = username;
+            gameState.employeeId = employeeId;
+            
+            // 初始化游戏状态
+            gameState.started = true;
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            
+            updateScoreDisplay();
+            welcomeScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            
+            showQuestion(questions[gameState.currentQuestion]);
+        }
+
+        // 显示题目
+        function showQuestion(question) {
+            // 重置界面
+            feedbackContainer.classList.add('hidden');
+            nextBtnContainer.classList.add('hidden');
+            answersContainer.innerHTML = '';
+            
+            // 更新题目信息
+            questionText.textContent = question.text;
+            questionScenario.textContent = question.scenario;
+            
+            // 更新进度
+            questionProgress.textContent = `第 ${question.id}/10 题`;
+            mobileProgress.textContent = `第 ${question.id}/10 题`;
+            
+            // 生成答案选项
+            question.answers.forEach((answer, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'border border-gray-200 rounded-lg p-4 cursor-pointer answer-hover';
+                answerDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex-shrink-0 mr-3 flex items-center justify-center answer-marker"></div>
+                        <span>${String.fromCharCode(65 + index)}. ${answer.text}</span>
+                    </div>
+                `;
+                
+                answerDiv.addEventListener('click', () => checkAnswer(answer, answerDiv, question.explanation));
+                answersContainer.appendChild(answerDiv);
+            });
+        }
+
+        // 检查答案
+        function checkAnswer(answer, answerElement, explanation) {
+            // 禁用所有答案选项
+            const allAnswers = document.querySelectorAll('#answers-container > div');
+            allAnswers.forEach(ans => ans.classList.remove('cursor-pointer', 'answer-hover'));
+            
+            // 显示正确或错误反馈
+            if (answer.correct) {
+                // 正确答案
+                answerElement.classList.add('border-success', 'bg-success/5');
+                answerElement.querySelector('.answer-marker').classList.add('border-success', 'bg-success');
+                answerElement.querySelector('.answer-marker').innerHTML = '<i class="fa fa-check text-white text-xs"></i>';
+                
+                // 显示正面反馈
+                feedbackContainer.className = 'p-4 rounded-lg bg-success/10 border border-success text-success';
+                feedbackContainer.innerHTML = `
+                    <div class="flex items-start">
+                        <i class="fa fa-thumbs-up text-xl mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-bold">回答正确！</p>
+                            <p class="text-sm mt-1">您获得了10分。</p>
+                        </div>
+                    </div>
+                `;
+                
+                // 增加分数
+                gameState.score += 10;
+                updateScoreDisplay();
+            } else {
+                // 错误答案
+                answerElement.classList.add('border-danger', 'bg-danger/5');
+                answerElement.querySelector('.answer-marker').classList.add('border-danger', 'bg-danger');
+                answerElement.querySelector('.answer-marker').innerHTML = '<i class="fa fa-times text-white text-xs"></i>';
+                
+                // 显示正确答案
+                allAnswers.forEach((ans, index) => {
+                    if (questions[gameState.currentQuestion].answers[index].correct) {
+                        ans.classList.add('border-success', 'bg-success/5');
+                        ans.querySelector('.answer-marker').classList.add('border-success', 'bg-success');
+                        ans.querySelector('.answer-marker').innerHTML = '<i class="fa fa-check text-white text-xs"></i>';
+                    }
+                });
+                
+                // 显示解释
+                feedbackContainer.className = 'p-4 rounded-lg bg-danger/10 border border-danger text-danger';
+                feedbackContainer.innerHTML = `
+                    <div class="flex items-start">
+                        <i class="fa fa-info-circle text-xl mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-bold">回答不正确</p>
+                            <p class="text-sm mt-1">${explanation}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 显示反馈和下一题按钮
+            feedbackContainer.classList.remove('hidden');
+            nextBtnContainer.classList.remove('hidden');
+        }
+
+        // 显示下一题
+        function showNextQuestion() {
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion < questions.length) {
+                showQuestion(questions[gameState.currentQuestion]);
+            } else {
+                // 游戏结束，显示证书
+                questionScreen.classList.add('hidden');
+                certificateScreen.classList.remove('hidden');
+                finalScore.textContent = `${gameState.score}分`;
+                certificateHolder.textContent = gameState.username;
+                certificateEmployeeId.textContent = `工号: ${gameState.employeeId}`;
+            }
+        }
+
+        // 更新分数显示
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `${gameState.score}分`;
+            mobileScore.textContent = `${gameState.score}分`;
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            // 重置输入框
+            usernameInput.value = '';
+            employeeIdInput.value = '';
+            
+            certificateScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+        }
+
+        // 下载证书（模拟）
+        function downloadCertificate() {
+            alert(`证书已准备好下载！\n学员: ${gameState.username}\n工号: ${gameState.employeeId}\n得分: ${gameState.score}分`);
+            // 在实际应用中，这里可以生成包含用户信息的PDF证书并触发下载
+        }
+
+        // 初始化游戏
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
